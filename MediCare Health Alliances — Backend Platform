@@ -1,0 +1,48 @@
+# MediCare Health Alliances — Backend Platform
+
+Spring Boot microservices backend for patient consultation scheduling, doctor availability management and outpatient consultation billing.
+
+---
+
+## Architecture
+
+```text
+                         CLIENT
+                            |
+                            v
+                    +---------------+
+                    |  api-gateway  |
+                    |     :8080     |
+                    +---------------+
+                            |
+                  Eureka + LoadBalancer
+                            |
+       +--------------------+--------------------+
+       |                    |                    |
+       v                    v                    v
++--------------+    +---------------+    +-------------------+
+| auth-service |    | doctor-service|    |appointment-service|
+|    :8081     |    |     :8082     |    |       :8083       |
++--------------+    +---------------+    +-------------------+
+                            |                       |
+                            |                       v
+                            |               +----------------+
+                            +-------------->|billing-service |
+                                            |     :8084      |
+                                            +----------------+
+                            |
+                            v
+                    +---------------+
+                    | eureka-server |
+                    |     :8761     |
+                    +---------------+
+```
+
+### Microservices Overview
+
+| Module | Port | Responsibility |
+|---|---:|---|
+| eureka-server | 8761 | Service discovery registry |
+| api-gateway | 8080 | Single entry point, JWT validation, load-balanced routing |
+| auth-service | 8081 | Registration, login, JWT issuance |
+| doctor-service | 8082 | Physician profiles and time-slot availability |
