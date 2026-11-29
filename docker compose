@@ -1,0 +1,29 @@
+services:
+  eureka:
+    build: { context: ., args: { SERVICE: eureka-server } }
+    ports: ["8761:8761"]
+  auth:
+    build: { context: ., args: { SERVICE: auth-service } }
+    ports: ["8081:8081"]
+    depends_on: [eureka]
+    environment: { EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/ }
+  doctor:
+    build: { context: ., args: { SERVICE: doctor-service } }
+    ports: ["8082:8082"]
+    depends_on: [eureka]
+    environment: { EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/ }
+  billing:
+    build: { context: ., args: { SERVICE: billing-service } }
+    ports: ["8084:8084"]
+    depends_on: [eureka]
+    environment: { EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/ }
+  appointment:
+    build: { context: ., args: { SERVICE: appointment-service } }
+    ports: ["8083:8083"]
+    depends_on: [eureka, doctor, billing]
+    environment: { EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/ }
+  gateway:
+    build: { context: ., args: { SERVICE: api-gateway } }
+    ports: ["8080:8080"]
+    depends_on: [eureka, auth, doctor, billing, appointment]
+    environment: { EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:8761/eureka/ }
